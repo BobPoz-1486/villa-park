@@ -11,14 +11,13 @@ A 3D open-world game that runs in Safari and installs on an iPad home screen lik
 | `three.min.js` | The 3D engine (three.js r128, MIT license), kept here so the game works offline |
 | `manifest.webmanifest` | App name, icon and full-screen landscape setting |
 | `sw.js` | Offline support: after the first visit the game runs without Wi-Fi |
-| `icons/` | Home-screen icons |
-| `.nojekyll` | Tells GitHub Pages to serve the files as-is |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Home-screen icons |
 
 ## Put it on GitHub (free hosting with GitHub Pages)
 
 1. Sign in at github.com and click **New repository**. Name it, for example, `villa-park`. Make it **Public** (Pages is free for public repos), then click **Create repository**.
-2. On the new repo page, click **uploading an existing file**. Drag **everything inside this folder** (including the `icons` folder) into the page, then click **Commit changes**.
-   - `index.html` must be at the top level of the repo, not inside a subfolder.
+2. On the new repo page, click **uploading an existing file**. Drag **all the files in this folder** into the page, then click **Commit changes**.
+   - All files sit at the top level of the repo, side by side (no subfolders).
 3. Go to **Settings → Pages**. Under *Build and deployment*, set Source to **Deploy from a branch**, Branch to **main**, folder **/ (root)**, then click **Save**.
 4. Wait a minute or two. The page shows your link, like `https://YOUR-NAME.github.io/villa-park/`.
 
