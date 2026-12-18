@@ -1,7 +1,7 @@
 // Offline support: keeps the game playable without Wi-Fi once it has been opened.
 // When you change the game, bump VERSION so iPads pick up the new files.
-const VERSION = 'villapark-v2';
-const FILES = ['./', './index.html', './three.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'villapark-v7';
+const FILES = ['./', './index.html', './three.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './voices.json'];
 
 // Cache each file on its own, so one missing file can't stop offline mode from turning on.
 self.addEventListener('install', e => {

@@ -33,8 +33,25 @@ Each device keeps its own save.
 ## Updating the game later
 
 1. Replace `index.html` in the repo with the new version (**Add file → Upload files**, then commit).
-2. Open `sw.js` and change `villapark-v1` to `villapark-v2` (then v3, and so on) so iPads fetch the new files.
+2. Open `sw.js` and raise the number in `villapark-v7` by one (v8, then v9, and so on) so iPads fetch the new files.
 3. On the iPad, open the app while online, then close it and open it again to see the update.
+
+## Sound and the Voice Studio
+
+All music and sound effects are made by the game itself, so there are no sound files to upload.
+Volume sliders and the **Voice Studio** are on the start screen (tap **?** in the game to get there). The speaker button in the corner mutes everything.
+
+Until someone records a line, the iPad's own voice reads the story and the walkie-talkie lines. The Foreman gets a deep voice with computer beeps under it.
+
+**Recording voices:**
+1. Open the game from the Home Screen icon (recording doesn't work inside the Claude app).
+2. On the start screen, tap **Voice Studio**, pick a tab (Asher, Holden, The Foreman or Narrator), tap **Rec** next to a line, say it, then tap **Stop**. Allow the microphone when the iPad asks.
+3. **Quick shouts** ("Got one!", "Ow!", "Pizza power!") play during battles. They stay silent until they're recorded.
+4. The Foreman's recordings automatically get a robot filter.
+
+**Keeping recordings safe:** recordings are saved on that one iPad. Tap **Save backup** in the Voice Studio and keep the `voices.json` file in Files or email it to yourself. Clearing Safari's website data deletes recordings that aren't backed up.
+
+**Giving every device the same voices:** upload that `voices.json` file to the repo next to `index.html`. Every device that opens the game then gets those voices. Recordings made on a device still take priority on that device.
 
 ## Testing on a computer
 
