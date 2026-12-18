@@ -88,6 +88,12 @@ canvas#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;dis
 #mapwrap b{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 1px 3px #000}
 #toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) scale(.9);opacity:0;transition:.3s;font-size:26px;font-weight:800;text-shadow:0 2px 12px rgba(46,29,69,.85);width:max-content;max-width:88vw;text-align:center;line-height:1.15}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#ptr{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:5px 16px 5px 8px;font-weight:800;font-size:17px;white-space:nowrap}
+#ptr.on{display:flex}
+#ptrar{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#ff3040;color:#fff;font-style:normal;font-size:20px;line-height:1;box-shadow:0 0 0 3px #fff;animation:ptrp 1s ease-in-out infinite}
+#ptr.door #ptrar{background:#2fbf5a}
+@media (max-width:760px){#ptr{bottom:190px}}
+@keyframes ptrp{50%{box-shadow:0 0 0 3px #fff,0 0 14px 4px rgba(255,64,80,.8)}}
 #stick{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:rgba(46,29,69,.25);pointer-events:none;opacity:.55}
 #stick.on{opacity:1}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -190,6 +196,7 @@ body.cine #hud,body.cine #ctl,body.cine #help,body.cine #stick,body.cine #radio{
   <div id="goal" class="panel"></div>
   <div id="mapwrap"><canvas id="map" width="150" height="150"></canvas><b>N</b></div>
   <div id="toast"></div>
+  <div id="ptr" class="panel"><i id="ptrar">▲</i><span id="ptrtx"></span></div>
 </div>
 <div id="stick"><div id="knob"></div></div>
 <div id="ctl">
@@ -2569,6 +2576,24 @@ addEventListener('blur', () => { keys.clear(); firing = false; });
 
 /* ===== HUD ===== */
 const map = $('map'), mctx = map.getContext('2d');
+// arrow at the top of the screen that points to the nearest power tap (or the factory door in Level 5)
+const ptr = $('ptr'), ptrAr = $('ptrar'), ptrTx = $('ptrtx'); let ptrKey = '';
+function updatePointer(a) {
+  let tx = null, tz = null, label = '', door = false;
+  if (started && !cine && !inFactory && (levelOn || level === FAC_LEVEL)) {
+    if (level === FAC_LEVEL && FACTORY) { tx = FACTORY.gx; tz = FACTORY.front + 1; label = 'Factory door'; door = true; }
+    else { let bd = 1e9; for (const t of taps) if (!t.done) { const d = Math.hypot(t.x - a.x, t.z - a.z); if (d < bd) { bd = d; tx = t.x; tz = t.z; } } label = 'Power tap'; }
+  }
+  const d = tx == null ? 0 : Math.hypot(tx - a.x, tz - a.z);
+  const on = tx != null && d > 6;
+  ptr.classList.toggle('on', on); ptr.classList.toggle('door', door);
+  if (!on) return;
+  // camera forward is (-sin yaw, -cos yaw) and right is (cos yaw, -sin yaw)
+  const dx = tx - a.x, dz = tz - a.z, s = Math.sin(yaw), c = Math.cos(yaw);
+  const ang = Math.atan2(dx * c - dz * s, -dx * s - dz * c);
+  ptrAr.style.transform = `rotate(${ang.toFixed(3)}rad)`;
+  const key = label + Math.round(d / 5); if (key !== ptrKey) { ptrKey = key; ptrTx.textContent = `${label} · ${Math.round(d)} m`; }
+}
 function drawMap() {
   const a = bros[active], W = map.width, span = 200, k = W / span;
   if (inFactory) {
@@ -2797,9 +2822,9 @@ const LEVEL_LINES = [
    ['foreman', 'Hello, small humans. I am THE FOREMAN. Your town is now my prank playground.'],
    ['foreman', 'My little Zappers are only Mk I, running on backup batteries. For now.'],
    ['foreman', 'But my Power Taps are drinking up Villa Park\'s electricity. Soon my whole factory will be ONLINE.'],
-   ['holden', 'Asher, look at those red beams! He plugged into the power boxes.'],
+   ['holden', 'Asher, he plugged into the power boxes! My walkie-talkie can track them. Follow the red arrow.'],
    ['asher', 'Then we unplug every one, and knock out any bot that gets in our way. Let\'s go!']],
-  [['foreman', 'Meet my Rustys. Slow, round, and FULL of goo.'], ['holden', 'New beams in the sky. New taps to unplug!']],
+  [['foreman', 'Meet my Rustys. Slow, round, and FULL of goo.'], ['holden', 'New taps to unplug! The red arrow will find them.']],
   [['foreman', 'My Lankys can hit you from all the way across the street. Ha!'], ['asher', 'Keep moving and close in fast.']],
   [['foreman', 'Assembly Line 4 builds the heavy stuff. Say hello to my BRUISERS.'], ['holden', 'When a Bruiser flashes red, jump out of the way!']]
 ];
@@ -2819,7 +2844,7 @@ const UPGRADE_CAPS = [null,
 const TAP_LINES = ['Hey! I was USING that!', 'Stop unplugging my stuff!', 'My power! You little...', 'That one was my favorite!'];
 // every other line the walkie-talkie plays (kept here so the Voice Studio can list them for recording)
 const MORE_LINES = {
-  back: [['holden', 'The Foreman\'s taps are still out there. Follow the red beams!']],
+  back: [['holden', 'The Foreman\'s taps are still out there. Follow the red arrow!']],
   tapsDone: [['holden', 'Taps are done! Now knock out the rest of the bots.']],
   facBegin: [['holden', 'Look, a green light at the factory door. That must be the way in!'], ['asher', 'Let\'s go get him. Grab some pizza and ice cream first, there might not be much inside.']],
   facEnter: [['foreman', 'Welcome to MY factory, small humans. Nobody gets to my Core.'], ['holden', 'Asher, look at the floor. Red means danger!']],
@@ -2869,11 +2894,11 @@ let radioHold = 0;
 $('radio').addEventListener('pointerdown', e => { e.stopPropagation(); nextRadio(); });
 function showBanner(small, title, sub, secs) { $('bsmall').textContent = small; $('btitle').textContent = title; $('bsub').textContent = sub || ''; $('banner').classList.add('on'); bannerT = secs || 4; }
 
-// Power Taps: robot plugs jammed into the town's power boxes, each marked by a red beam
+// Power Taps: robot plugs jammed into the town's power boxes, found with the red arrow at the bottom of the screen
 const taps = [];
-const beamMat = new T.MeshBasicMaterial({ color: 0xff3040, transparent: true, opacity: .28, depthWrite: false, blending: T.AdditiveBlending, fog: false });
-const beamGeo = new T.CylinderGeometry(.9, .9, 80, 12, 1, true).translate(0, 40, 0);
-const coreGeo = new T.CylinderGeometry(.22, .22, 80, 8, 1, true).translate(0, 40, 0), coreMat = new T.MeshBasicMaterial({ color: 0xff8090, transparent: true, opacity: .85, depthWrite: false, fog: false });
+const beamMat = new T.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: .55, depthWrite: false, side: T.DoubleSide, fog: false });
+const beamGeo = new T.CylinderGeometry(.9, .9, 80, 12, 1, true).translate(0, 40, 0);   // still used by the factory's green beams
+const tapBeamGeo = new T.CylinderGeometry(1.3, 1.3, 90, 14, 1, true).translate(0, 45, 0);
 // a power box just off the sidewalk of a named street, nudged along until it has room
 function tapSpot([name, f, e]) {
   const R = RD[name];
@@ -2896,14 +2921,14 @@ function makeTap(x, z, n) {
   const cable = new T.CatmullRomCurve3([new T.Vector3(0, 0, .55), new T.Vector3(.4, -.3, 1.4), new T.Vector3(-.3, -.7, 2.4), new T.Vector3(.5, -.7, 3.8)]);
   add(plug, new T.TubeGeometry(cable, 20, .09, 8), STD(0x1c1a22, { roughness: .6 }), 0, 0, 0);
   const light = add(g, new T.SphereGeometry(.16, 10, 8), new T.MeshBasicMaterial({ color: 0xff3040 }), -.55, 1.45, 0);
-  const beam = new T.Mesh(beamGeo, beamMat); g.add(beam); beam.add(new T.Mesh(coreGeo, coreMat));
+  // no beam over the box any more: the red arrow at the bottom of the screen is the only guide, so finding taps is a challenge
+  const beam = new T.Mesh(tapBeamGeo, beamMat); beam.visible = false; g.add(beam);
   const ring = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0x7cff9a, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); ring.position.y = .08; g.add(ring);
   addBox(x - .9, x + .9, z - .7, z + .7, 1.3);
   const t = { g, plug, light, beam, ring, x, z, n, prog: 0, done: false, pv: null }; setRing(t);
   taps.push(t); return t;
 }
 function updateTaps(dt, now) {
-  beamMat.opacity = .4 + Math.sin(now / 300) * .12;
   if (FACTORY) FACTORY.eyeGlow.scale.setScalar(6 + Math.sin(now / 260) * .8);
   for (const t of taps) {
     if (t.done) {
@@ -2943,7 +2968,7 @@ function buildLevel(i, fresh) {
   });
   levelOn = true;
 }
-function levelGoals(L) { return `Knock out ${L.goal} bots · Unplug ${L.taps.length} power taps (follow the red beams)`; }
+function levelGoals(L) { return `Knock out ${L.goal} bots · Unplug ${L.taps.length} power taps (follow the red arrow)`; }
 function beginLevel(i) {
   level = i; buildLevel(i, true); greeted = true;
   showBanner(`LEVEL ${i + 1}`, LEVELS[i].name, levelGoals(LEVELS[i]), 5); snd('levelStart');
@@ -3783,6 +3808,7 @@ function frameBody(now) {
 
   if (fxT > 0 && (fxT -= dt) <= 0) $('fx').classList.remove('hurt');
   if ((mapT -= dt) <= 0) { drawMap(); mapT = .1; }
+  updatePointer(bros[active]);
   if ((hudT -= dt) <= 0) { updateHud(); hudT = .1; }
   if ((saveT += dt) > 3) { save(); saveT = 0; }
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
