@@ -12,6 +12,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<script>
+// If anything stops the game from loading, show it on screen (handy on an iPad with no console).
+window.__bootErrs = [];
+window.addEventListener('error', function (e) {
+  var el = e.target, msg;
+  if (el && el !== window) { if (el.tagName !== 'SCRIPT') return; msg = 'Could not load ' + el.src; }   // a missing font or picture is fine
+  else msg = (e.message || 'Script error') + (e.lineno ? ' (line ' + e.lineno + ')' : '');
+  window.__bootErrs.push(msg);
+  var show = function () { var b = document.getElementById('bootErr'); if (!b) { b = document.createElement('div'); b.id = 'bootErr'; document.body.appendChild(b); } b.textContent = 'Something went wrong while loading. Please send this to Claude:\n' + window.__bootErrs.join('\n'); };
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+}, true);
+</script>
 <meta name="claude:search" content="A 3D neighborhood adventure game for iPad starring two brothers, Asher and Holden, in a sunset suburb with gabled houses, picket fences, street lamps, parks, a school, downtown shops and a trail. Swap between the brothers, ride a BMX bike or skateboard, punch, and find baseballs, foam blasters and slingshots (with hold-to-charge throws and limited ammo) to fight four sizes of mischievous Prank Bots, from tiny TV-head Zappers to huge ground-slamming Bruisers. Pizza charges and levels up Asher's Power Up, ice cream charges Holden's Slow Time. Kid-friendly open-world action with touch controls, real-time shadows, a minimap and collectible tokens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,12 +33,12 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#c98bc4;color:var(--ink);font:16px/1.35 "Baloo 2",system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#fx{position:fixed;inset:0;pointer-events:none;transition:box-shadow .3s,background .3s}
+canvas#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+#fx{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;transition:box-shadow .3s,background .3s}
 #fx.focus{box-shadow:inset 0 0 180px 50px rgba(120,190,255,.6);background:rgba(120,170,255,.1)}
 #fx.rage{box-shadow:inset 0 0 180px 50px rgba(255,130,40,.6)}
 #fx.hurt{background:rgba(255,40,60,.25)}
-#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .panel{background:rgba(46,29,69,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:18px}
 #bros{display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 170px)}
 .bro{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border:3px solid transparent;color:#fff;font:inherit;text-align:left;width:212px;cursor:pointer}
@@ -61,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #ctl{--r:max(18px,calc(env(safe-area-inset-right) + 12px));--b:max(22px,calc(env(safe-area-inset-bottom) + 14px))}
 #fire{width:108px;height:108px;right:var(--r);bottom:var(--b);background:var(--pink);color:#fff;font-size:20px;--c:0}
-#fire::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--c) * 360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+#fire::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--c) * 360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
 #fire small{display:block;font-size:13px;font-weight:700;opacity:.9}
 #fire.fist{background:#8a6ad8}
 .wpicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
@@ -82,9 +94,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ride{width:74px;height:74px;right:calc(var(--r) + 206px);bottom:calc(var(--b) + 30px);font-size:14px;background:var(--teal);color:#fff}
 #ride.on{background:var(--gold);color:var(--plum)}
 #help{width:46px;height:46px;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));font-size:20px}
-#intro{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;background:linear-gradient(180deg,rgba(46,29,69,.25),rgba(46,29,69,.8));z-index:5;touch-action:pan-y}
+#intro{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,rgba(46,29,69,.25),rgba(46,29,69,.8));z-index:5;touch-action:pan-y}
 #intro.off{display:none}
-.card{max-width:700px;width:100%;padding:28px;border-radius:28px;background:rgba(46,29,69,.88)}
+.card{max-width:700px;width:100%;box-sizing:border-box;margin:auto 0;padding:28px 28px 0;border-radius:28px;background:rgba(46,29,69,.88)}
+.actions{position:-webkit-sticky;position:sticky;bottom:0;margin:0 -28px;padding:14px 28px 20px;border-radius:0 0 28px 28px;background:linear-gradient(rgba(46,29,69,0),rgba(46,29,69,.97) 22%)}
+#go,#replay{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,201,74,.4);cursor:pointer}
+#bootErr{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;padding:10px 14px;border-radius:12px;background:#b3202e;color:#fff;font:600 14px/1.35 system-ui,sans-serif;white-space:pre-wrap}
 h1{font-size:50px;line-height:1.02;margin:0 0 4px;font-weight:800;color:var(--gold)}
 h1 span{display:block;font-size:22px;color:var(--teal)}
 .card>p{margin:6px 0 16px;color:#f2e6f7;font-size:17px}
@@ -114,17 +129,17 @@ h1 span{display:block;font-size:22px;color:var(--teal)}
 #banner small{display:block;font-size:22px;font-weight:800;letter-spacing:.2em;color:var(--teal)}
 #banner b{display:block;font-size:54px;line-height:1;color:var(--gold)}
 #banner span{display:block;font-size:19px;font-weight:700;margin-top:8px}
-#story{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
+#story{position:fixed;top:0;right:0;bottom:0;left:0;z-index:6;display:none;pointer-events:none}
 body.cine #story{display:block}
 body.cine #hud,body.cine #ctl,body.cine #help,body.cine #stick,body.cine #radio{display:none}
 #story::before,#story::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#100a18;z-index:2}
 #cap,#skip{z-index:3}
 @media(max-width:700px){#radio{top:200px;bottom:auto}#banner{top:44%}}
 #story::before{top:0}#story::after{bottom:0}
-#dim{position:absolute;inset:0;background:#140c2a;opacity:0}
-#rain{position:absolute;inset:-40px;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(200,220,255,.28) 22px 23px,transparent 23px 47px);animation:rain .35s linear infinite}
+#dim{position:absolute;top:0;right:0;bottom:0;left:0;background:#140c2a;opacity:0}
+#rain{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(200,220,255,.28) 22px 23px,transparent 23px 47px);animation:rain .35s linear infinite}
 @keyframes rain{to{transform:translate(-14px,46px)}}
-#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#flash{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0}
 #cap{position:absolute;left:50%;bottom:calc(9vh + 22px);transform:translateX(-50%);width:min(720px,calc(100vw - 40px));padding:16px 22px;border-radius:20px;background:rgba(255,248,232,.95);color:#2e1d45;
   font-size:23px;font-weight:700;line-height:1.25;box-shadow:0 8px 0 rgba(46,29,69,.5);transition:opacity .3s}
 #cap:empty{opacity:0}
@@ -187,8 +202,10 @@ body.cine #hud,body.cine #ctl,body.cine #help,body.cine #stick,body.cine #radio{
       <div><b>Bruisers</b>Huge and tough. Charge in and slam the ground.</div>
     </div>
     <p class="keys">Find floating pizza slices and ice cream cones around town, or visit the Pizza and Ice Cream shops downtown for a full charge. Getting hurt charges the bars a little too. After a power ends it cools down for a few seconds. Ride off ramps and dirt jumps to catch air, tap Jump in midair for tricks, land on rails to grind, and bounce on backyard trampolines. The Skate Park is on the east side by the Prairie Path, and every 1,000 stunt points earns a token. Kick balls, knock over cones, and hop onto cars, crates and fences. Tap a brother's card to swap. Left side: drag to move. Right side: drag to look. Keyboard: WASD, Space jump, F fire (hold to charge), Q weapon, E power, R ride, C swap.</p>
-    <button class="btn" id="go">Let's go!</button>
-    <button class="btn" id="replay">Watch the story again</button>
+    <div class="actions">
+      <button class="btn" id="go" type="button">Let's go!</button>
+      <button class="btn" id="replay" type="button">Watch the story again</button>
+    </div>
   </div>
 </div>
 <script src="three.min.js"></script>
@@ -1438,11 +1455,11 @@ $('ride').addEventListener('click', () => { if (inFactory) { toast('No riding in
 $('b0').addEventListener('click', () => setActive(0)); $('b1').addEventListener('click', () => setActive(1));
 $('go').addEventListener('click', () => {
   $('intro').classList.add('off');
-  if (!storySeen) { playStory(false); return; }
+  if (!storySeen) { try { playStory(false); } catch (err) { console.error(err); storySeen = true; started = true; } return; }
   started = true;
   if (!greeted) { greeted = true; if (level === FAC_LEVEL) { showBanner('LEVEL 5', 'Storm the Factory', inFactory ? `Back at the checkpoint: ${CPS[FAC.cp][1]}` : 'Follow the green beam to the factory door', 4); } else if (levelOn) { showBanner(`LEVEL ${level + 1}`, curLv().name, levelGoals(curLv()), 4); say([['holden', 'The Foreman\'s taps are still out there. Follow the red beams!']]); } }
 });
-$('replay').addEventListener('click', () => { $('intro').classList.add('off'); playStory(true); });
+$('replay').addEventListener('click', () => { $('intro').classList.add('off'); try { playStory(true); } catch (err) { console.error(err); started = true; } });
 $('help').addEventListener('click', () => $('intro').classList.remove('off'));
 addEventListener('keydown', e => {
   if (cine) { if (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); endCine(); } return; }
