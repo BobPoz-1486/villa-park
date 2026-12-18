@@ -41,6 +41,7 @@ window.__bootErrs = [];
   window.addEventListener('error', function (e) {
     var el = e.target;
     if (el && el !== window) { if (el.tagName === 'SCRIPT') add('Could not load ' + el.src); return; }   // a missing font or picture is fine
+    if ((!e.message || /^Script error\.?$/i.test(e.message)) && !e.lineno) return;   // from outside the game (a browser extension or the app showing the page): nothing to fix here
     add(e.message || 'Script error', e.lineno, e.colno);
   }, true);
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && /serviceworker|service worker/i.test(String(r.message || r))) return; window.__report(r); });
@@ -890,7 +891,9 @@ return { unlock, sfx, loop, music, slow, say, stopVoice, radio, shout, addLine, 
 </script>
 <script src="three.min.js"></script>
 <script>
-{
+// the whole game lives inside one function (not a bare { } block): Safari 16 on older iPads
+// loses track of block-level consts like T from functions declared in a bare block
+(function () {
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (() => { let a = 20240611; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
@@ -3820,7 +3823,7 @@ function start(d) {
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-}
+})();
 </script>
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
