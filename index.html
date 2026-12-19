@@ -779,7 +779,10 @@ function exportClips() {
   if (!list.length) { note('There are no recordings to save yet.'); return; }
   const json = JSON.stringify({ app: 'villa-park-voices', v: 1, saved: new Date().toISOString(), clips: list });
   const name = 'voices.json', file = new File([json], name, { type: 'application/json' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Villa Park voices' }).catch(() => {}); return; } } catch (e) {}
+  // iPad and iPhone can't download files from a Home Screen app, so they get the Share sheet (Save to Files).
+  // Computers download straight away: on Windows the Share panel hid the file instead of saving it.
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  try { if (iOS && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Villa Park voices' }).catch(() => {}); note(`Pick "Save to Files" to keep voices.json (${list.length} recording${list.length > 1 ? 's' : ''}).`); return; } } catch (e) {}
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   note(`Saved ${list.length} recording${list.length > 1 ? 's' : ''} to voices.json.`);
