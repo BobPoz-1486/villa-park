@@ -33,7 +33,7 @@ Each device keeps its own save.
 ## Updating the game later
 
 1. Replace `index.html` in the repo with the new version (**Add file → Upload files**, then commit).
-2. Open `sw.js` and raise the number in `villapark-v13` by one (v14, then v15, and so on) so iPads fetch the new files.
+2. Open `sw.js` and raise the number in `villapark-v14` by one (v15, then v16, and so on) so iPads fetch the new files.
 3. On the iPad, open the app while online, then close it and open it again to see the update.
 
 ## Sound and the Voice Studio

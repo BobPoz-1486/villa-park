@@ -775,6 +775,9 @@ function stopRec() { if (!rec) return; clearTimeout(rec.timer); try { rec.mr.sta
 function abToB64(ab) { const u = new Uint8Array(ab); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 function b64ToAb(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 function exportClips() {
+  try { exportNow(); } catch (e) { note('Save backup failed: ' + (e && e.message || e) + '. Please send a screenshot of this.'); }
+}
+function exportNow() {
   const list = []; clips.forEach((c, key) => { if (c.ab) list.push({ key, who: c.who, text: c.text, mime: c.mime, data: abToB64(c.ab) }); });
   if (!list.length) { note('There are no recordings to save yet.'); return; }
   const json = JSON.stringify({ app: 'villa-park-voices', v: 1, saved: new Date().toISOString(), clips: list });
@@ -785,7 +788,7 @@ function exportClips() {
   try { if (iOS && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Villa Park voices' }).catch(() => {}); note(`Pick "Save to Files" to keep voices.json (${list.length} recording${list.length > 1 ? 's' : ''}).`); return; } } catch (e) {}
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-  note(`Saved ${list.length} recording${list.length > 1 ? 's' : ''} to voices.json.`);
+  note(`Saved ${list.length} recording${list.length > 1 ? 's' : ''} to voices.json. Look in your Downloads folder (Ctrl+J in Chrome or Edge).`);
 }
 function importClips(file) {
   if (!file) return;
@@ -815,7 +818,7 @@ body.cine #mute{display:none}
 .vs-card{width:100%;max-width:720px;margin:auto 0;background:#2e1d45;border-radius:24px;padding:20px 20px 16px;box-sizing:border-box;color:#fff}
 .vs-head{display:flex;align-items:center;gap:10px}.vs-head b{font-size:28px;color:#ffc94a;flex:1}
 .vs-note{font-size:14px;color:#e8dcf2;margin:6px 0 10px}
-.vs-msg{min-height:20px;font-size:15px;font-weight:700;color:#7cff9a;margin:4px 0 8px}
+.vs-ver{font-size:12px;opacity:.5;margin-top:4px}.vs-msg{min-height:20px;font-size:15px;font-weight:700;color:#7cff9a;margin:4px 0 8px}
 .vs-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .vs-tabs button{background:rgba(255,255,255,.12)}.vs-tabs button.on{background:#ffc94a;color:#2e1d45}
 .vs-tts{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0 10px}.vs-tts input{width:22px;height:22px;accent-color:#ffc94a}
@@ -832,7 +835,7 @@ body.cine #mute{display:none}
 `;
 document.head.appendChild(css);
 let tab = 'asher', studio = null;
-function note(msg) { const m = studio && studio.querySelector('.vs-msg'); if (m) m.textContent = msg; }
+function note(msg) { if (studio) studio.querySelectorAll('.vs-msg').forEach(m => m.textContent = msg); }
 function buildUI() {
   const box = $('soundbox');
   if (box) {
@@ -869,6 +872,7 @@ function openStudio() {
       <div class="vs-msg" aria-live="polite"></div>
       <div class="vs-list"></div>
       <div class="vs-foot"><button type="button" class="vs-exp">Save backup</button><button type="button" class="vs-imp">Load backup</button><button type="button" class="vs-clr">Delete all recordings</button><input type="file" accept="application/json,.json" hidden></div>
+      <div class="vs-msg" aria-hidden="true"></div><div class="vs-ver">Voice Studio · game version 14</div>
     </div>`;
     (document.getElementById('intro') || document.body).appendChild(studio);   // inside the start menu, so it can scroll on iPad
     studio.querySelector('.vs-close').addEventListener('click', closeStudio);
