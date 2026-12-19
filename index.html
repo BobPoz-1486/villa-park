@@ -88,6 +88,32 @@ canvas#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;dis
 #mapwrap b{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 1px 3px #000}
 #toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) scale(.9);opacity:0;transition:.3s;font-size:26px;font-weight:800;text-shadow:0 2px 12px rgba(46,29,69,.85);width:max-content;max-width:88vw;text-align:center;line-height:1.15}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.chal{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.chal>b{font-size:17px}
+.chal .seg{display:flex;gap:6px}
+.chal button{border:0;border-radius:12px;font:800 15px "Baloo 2",system-ui,sans-serif;padding:8px 16px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;touch-action:manipulation}
+.chal button.on{background:#ffc94a;color:#2e1d45}
+.chal small{flex-basis:100%;font-size:14px;color:#e8dcf2}
+#pz{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,32,.62);touch-action:manipulation}
+#pz.on{display:flex}
+.pz-card{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:#2e1d45;border-radius:24px;padding:18px 20px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pz-card>small{display:block;font-size:14px;color:#ff8a9a;font-weight:700}
+#pztitle{display:block;font-size:30px;color:#ffc94a;line-height:1.1;margin:2px 0}
+#pzq{font-size:20px;margin:6px 0 12px;font-weight:700}
+#pzq .big{display:block;font-size:40px;letter-spacing:.04em;margin-top:4px;color:#fff}
+#pzbody{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#pzbody button{border:0;border-radius:16px;min-width:92px;min-height:68px;padding:6px 14px;font:800 30px "Baloo 2",system-ui,sans-serif;background:#fff;color:#2e1d45;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#pzbody button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#pzbody button.ok{background:#7cff9a}
+#pzbody button.no{background:#ff8a9a}
+#pzbody .pad{width:42%;min-height:96px;border-radius:20px;opacity:.45;transition:opacity .1s,transform .1s}
+#pzbody .pad.lit{opacity:1;transform:scale(1.05)}
+#pzbody.wait .pad{pointer-events:none}
+#pzmsg{min-height:28px;font-size:18px;font-weight:800;margin:10px 0 4px;color:#7cff9a}
+#pzmsg.bad{color:#ff8a9a}
+#pzleave{border:0;border-radius:12px;font:700 15px "Baloo 2",system-ui,sans-serif;padding:8px 16px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.pz-card.shake{animation:pzs .35s}
+@keyframes pzs{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 #ptr{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:5px 16px 5px 8px;font-weight:800;font-size:17px;white-space:nowrap}
 #ptr.on{display:flex}
 #ptrar{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#ff3040;color:#fff;font-style:normal;font-size:20px;line-height:1;box-shadow:0 0 0 3px #fff;animation:ptrp 1s ease-in-out infinite}
@@ -210,10 +236,15 @@ body.cine #hud,body.cine #ctl,body.cine #help,body.cine #stick,body.cine #radio{
 <div id="radio" role="status" aria-live="polite"><b id="rwho"></b><span id="rtxt"></span></div>
 <div id="banner" aria-live="polite"><small id="bsmall"></small><b id="btitle"></b><span id="bsub"></span></div>
 <div id="story"><div id="dim"></div><div id="rain"></div><div id="flash"></div><div id="cap"></div><button id="skip">Skip ›</button></div>
+<div id="pz" role="dialog" aria-modal="true" aria-labelledby="pztitle"><div class="pz-card">
+  <small>🔒 Robot lock on the power tap</small><b id="pztitle"></b><p id="pzq"></p>
+  <div id="pzbody"></div><div id="pzmsg" aria-live="polite"></div>
+  <button type="button" id="pzleave">Leave it for now</button>
+</div></div>
 <div id="intro">
   <div class="card">
     <h1>Adventures of Villa Park<span>Asher and Holden save the neighborhood</span></h1>
-    <p>A lightning strike woke up the computer inside the Tinker Works robot factory, and now its Prank Bots are loose all over town. Unplug its Power Taps, knock out its bots, and stop it before it upgrades them into something bigger.</p>
+    <p>A lightning strike woke up the computer inside the Tinker Works robot factory, and now its Prank Bots are loose all over town. Unplug its Power Taps, knock out its bots, and stop it before it upgrades them into something bigger. Follow the red arrow to each tap: every one has a robot lock, so crack the puzzle to unplug it.</p>
     <div class="duo">
       <div><b>Asher, 10</b>Strong and bold. Throws hard, rides a BMX. <em>Pizza powers him.</em> Every slice charges his Power Up: he hits harder, fires faster and runs faster. Eat enough pizza and his power levels up.</div>
       <div><b>Holden, 7</b>Calm and focused. Rides a skateboard. <em>Ice cream powers him.</em> Every cone charges his Slow Time: bots and their shots crawl. More ice cream, more levels, slower time.</div>
@@ -232,6 +263,9 @@ body.cine #hud,body.cine #ctl,body.cine #help,body.cine #stick,body.cine #radio{
       <div><b>Bruisers</b>Huge and tough. Charge in and slam the ground.</div>
     </div>
     <p class="keys">Find floating pizza slices and ice cream cones around town, or visit the Pizza and Ice Cream shops downtown for a full charge. Getting hurt charges the bars a little too. After a power ends it cools down for a few seconds. Ride off ramps and dirt jumps to catch air, tap Jump in midair for tricks, land on rails to grind, and bounce on backyard trampolines. The Skate Park is on the east side by the Prairie Path, and every 1,000 stunt points earns a token. Kick balls, knock over cones, and hop onto cars, crates and fences. Tap a brother's card to swap. Left side: drag to move. Right side: drag to look. Keyboard: WASD, Space jump, F fire (hold to charge), Q weapon, E power, R ride, C swap.</p>
+    <div id="challenge" class="chal"><b>Challenge</b>
+      <div class="seg"><button type="button" data-c="0">Easy</button><button type="button" data-c="1">Normal</button><button type="button" data-c="2">Hard</button></div>
+      <small id="chalNote"></small></div>
     <div id="soundbox"></div>
     <div class="actions">
       <button class="btn" id="go" type="button">Let's go!</button>
@@ -252,7 +286,7 @@ const N = n => 440 * Math.pow(2, (n - 69) / 12);
 const $ = id => document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF = { music: .55, sfx: .8, voice: 1, mute: false, tts: { foreman: true, narrator: true, asher: true, holden: true } };
+const DEF = { music: .55, sfx: .8, voice: 1, mute: false, tts: { foreman: true, narrator: true, asher: true, holden: true, dad: true } };
 const S = (() => { try { const s = JSON.parse(localStorage.getItem('villapark-audio') || '{}'); return Object.assign({}, DEF, s, { tts: Object.assign({}, DEF.tts, s.tts || {}) }); } catch (e) { return JSON.parse(JSON.stringify(DEF)); } })();
 const saveS = () => { try { localStorage.setItem('villapark-audio', JSON.stringify(S)); } catch (e) {} };
 
@@ -540,7 +574,7 @@ function slow(on) {
 }
 
 /* ---------- voices: recordings first, the device's own voice as a stand-in ---------- */
-const WHO = { foreman: 'The Foreman', narrator: 'Narrator', asher: 'Asher', holden: 'Holden' };
+const WHO = { foreman: 'The Foreman', narrator: 'Narrator', asher: 'Asher', holden: 'Holden', dad: 'Dad' };
 const SHOUTS = {
   asher: [['go', 'Let\'s go!'], ['power', 'Pizza power!'], ['got', 'Got one!'], ['ow', 'Ow!'], ['whoa', 'Whoa!'], ['yes', 'Yes!'], ['dizzy', 'I\'m dizzy...'], ['unplug', 'Unplugged!'], ['yum', 'Yum, pizza!']],
   holden: [['go', 'Let\'s go!'], ['power', 'Slow it down!'], ['got', 'Got one!'], ['ow', 'Ow!'], ['whoa', 'Whoa!'], ['yes', 'Yes!'], ['dizzy', 'I\'m dizzy...'], ['unplug', 'Unplugged!'], ['yum', 'Yum, ice cream!']]
@@ -549,7 +583,7 @@ const plain = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
 const keyOf = (who, text) => who + ':' + hash(plain(text));
 const shoutKey = (who, kind) => who + ':shout:' + kind;
-const LINES = { foreman: [], narrator: [], asher: [], holden: [] }, lineSeen = new Set();
+const LINES = { foreman: [], narrator: [], asher: [], holden: [], dad: [] }, lineSeen = new Set();
 function addLine(who, text) {
   if (who === 'note') who = 'narrator';
   const t = plain(text); if (!LINES[who] || !t) return;
@@ -633,7 +667,8 @@ const VO = {
   foreman: { pick: ['Fred', 'Ralph', 'Albert', 'Daniel', 'Aaron', 'Google UK English Male', 'Microsoft David'], pitch: .45, rate: .9 },
   narrator: { pick: ['Samantha', 'Karen', 'Moira', 'Tessa', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'], pitch: 1, rate: .95 },
   asher: { pick: ['Junior', 'Aaron', 'Alex', 'Google US English', 'Microsoft Guy'], pitch: 1.2, rate: 1.05 },
-  holden: { pick: ['Junior', 'Aaron', 'Alex', 'Google US English', 'Microsoft Guy'], pitch: 1.5, rate: 1.05 }
+  holden: { pick: ['Junior', 'Aaron', 'Alex', 'Google US English', 'Microsoft Guy'], pitch: 1.5, rate: 1.05 },
+  dad: { pick: ['Daniel', 'Aaron', 'Alex', 'Google US English', 'Microsoft Guy', 'Microsoft David'], pitch: .95, rate: 1 }
 };
 function voiceFor(who) {
   if (!VOICES.length) pickVoices();
@@ -2242,6 +2277,157 @@ function dropBot(b) {
   addPickup('gear', pick(table), b.x + 1.2, b.z - 1, 0, 45);
   if (b.kind === 'bruiser' || rand() < .25 + .1 * b.T.tokens) addPickup('ammo', 0, b.x - 1.5, b.z + 1, 0, 45);
   if (rand() < .3) addFood(rand() < .5 ? 'pizza' : 'ice', b.x + 1.5, b.z);
+  peopleCheer(b.x, b.z);
+}
+
+/* ===== neighbors: people out walking the sidewalks, some with dogs =====
+   They wave when the boys stop by, run with their arms up when a robot gets close,
+   and cheer when a robot nearby gets knocked out. Simple shapes and shared materials keep them cheap on older iPads. */
+const people = [], dogs = [];
+// their own random numbers, so adding them doesn't shift where the seeded town puts coins and ammo
+const mr = (a, b) => a + Math.random() * (b - a), mp = a => a[Math.floor(Math.random() * a.length)];
+const NEIGHBOR_LINES = ['Thanks, boys!', 'Go get those robots!', 'My hero!', 'Nice moves!', 'Way to go!', 'Did you see that?!', 'Villa Park thanks you!'];
+const pMats = {}, PM = c => pMats[c] || (pMats[c] = STD(c, { roughness: .8 }));
+const P_GEO = { leg: capsule(.13, .11, .8, 10), arm: capsule(.1, .085, .62, 10), torso: capsule(.31, .27, .8, 14), head: new T.SphereGeometry(.27, 16, 12),
+  hair: new T.SphereGeometry(.29, 14, 10, 0, PI * 2, 0, PI * .55), eye: new T.SphereGeometry(.04, 6, 6), cap: new T.CylinderGeometry(.3, .3, .14, 14), brim: new T.BoxGeometry(.34, .04, .26) };
+const SKINS = [0xf2c9a5, 0xe0ac84, 0xc68a5e, 0x8d5a3b, 0x5e3a24, 0xf7d9bf], SHIRTS = [0xe0533d, 0x3d7be0, 0x2ec4c6, 0xffc94a, 0x7b5cd6, 0xff8fc8, 0x4f8f3a, 0xffffff, 0xff8a2a],
+  PANTS = [0x3a4a6a, 0x2e2e38, 0x6a5a4a, 0x4a6a9a, 0x8a8f9a, 0xc9b48a], HAIRS = [0x2a1d14, 0x5a3a22, 0xe6c47c, 0x9a9aa0, 0xa8462a, 0x111111], DOGS = [0x8a5a32, 0xe6c47c, 0x2a2420, 0xf4f0e8];
+const eyeMat = STD(0x1c1410);
+function makePerson(kid) {
+  const g = new T.Group(), body = new T.Group(), s = kid ? mr(.66, .76) : mr(.95, 1.08); body.scale.setScalar(s); g.add(body);
+  const pants = PM(mp(PANTS)), shirt = PM(mp(SHIRTS)), skin = PM(mp(SKINS));
+  const limb = (geo, mat, x, y) => { const p = new T.Group(); p.position.set(x, y, 0); body.add(p); p.add(new T.Mesh(geo, mat)); return p; };
+  const legs = [limb(P_GEO.leg, pants, -.13, .82), limb(P_GEO.leg, pants, .13, .82)];
+  const torso = new T.Mesh(P_GEO.torso, shirt); torso.position.y = 1.58; torso.castShadow = true; body.add(torso);
+  const arms = [limb(P_GEO.arm, shirt, -.39, 1.48), limb(P_GEO.arm, shirt, .39, 1.48)];
+  const head = new T.Mesh(P_GEO.head, skin); head.position.y = 1.9; body.add(head);
+  if (Math.random() < .3) { const cm = PM(mp(SHIRTS)), cap = new T.Mesh(P_GEO.cap, cm); cap.position.set(0, .2, 0); head.add(cap); const br = new T.Mesh(P_GEO.brim, cm); br.position.set(0, .15, .2); head.add(br); }
+  else { const hr = new T.Mesh(P_GEO.hair, PM(mp(HAIRS))); hr.position.set(0, .03, -.02); hr.rotation.x = -.25; head.add(hr); }
+  for (const e of [-.09, .09]) { const ey = new T.Mesh(P_GEO.eye, eyeMat); ey.position.set(e, .04, .24); head.add(ey); }
+  scene.add(g); return { g, body, legs, arms, s };
+}
+function makeDog() {
+  const g = new T.Group(), m = PM(mp(DOGS)), s = mr(.75, 1.1), body = new T.Group(); body.scale.setScalar(s); g.add(body);
+  const torso = new T.Mesh(new T.BoxGeometry(.38, .36, .8), m); torso.position.y = .55; torso.castShadow = true; body.add(torso);
+  const head = new T.Mesh(new T.BoxGeometry(.32, .3, .34), m); head.position.set(0, .82, .5); body.add(head);
+  const snout = new T.Mesh(new T.BoxGeometry(.18, .14, .16), m); snout.position.set(0, -.05, .22); head.add(snout);
+  const nose = new T.Mesh(P_GEO.eye, eyeMat); nose.position.set(0, .02, .31); head.add(nose);
+  for (const e of [-.11, .11]) { const ear = new T.Mesh(new T.BoxGeometry(.08, .16, .06), m); ear.position.set(e, .17, -.04); head.add(ear); const ey = new T.Mesh(P_GEO.eye, eyeMat); ey.position.set(e * .8, .07, .17); head.add(ey); }
+  const tail = new T.Group(); tail.position.set(0, .68, -.4); body.add(tail); const tm = new T.Mesh(new T.BoxGeometry(.07, .07, .32), m); tm.position.z = -.14; tm.rotation.x = .6; tail.add(tm);
+  const legs = [[-.13, .3], [.13, .3], [-.13, -.3], [.13, -.3]].map(([x, z]) => { const p = new T.Group(); p.position.set(x, .4, z); body.add(p); const l = new T.Mesh(new T.BoxGeometry(.1, .4, .1), m); l.position.y = -.2; p.add(l); return p; });
+  scene.add(g); return { g, body, legs, tail, s };
+}
+// Dad, the real Foreman: short dark hair, mustache and goatee with stubble, blue eyes, navy hoodie over a mint tee, jeans
+function makeDad() {
+  const g = new T.Group(), body = new T.Group(); body.scale.setScalar(1.12); g.add(body);
+  const skin = STD(0xf0c4a4, { roughness: .65 }), hood = STD(0x3b4256, { roughness: .95 }), tee = STD(0x8fdcc0, { roughness: .9 }), jeans = STD(0x4a5a78, { map: denimTex, roughness: .95 });
+  const shoe = STD(0x2a2a30), sole = STD(0xf4f4f0), hair = STD(0x3a2c22, { roughness: .6 }), beard = STD(0x5a4230, { roughness: .95 }), stub = STD(0xc9a48c, { roughness: .9 }), dark = STD(0x1c1410);
+  const limb = (x, y) => { const p = new T.Group(); p.position.set(x, y, 0); body.add(p); return p; };
+  for (const x of [-.15, .15]) { const hip = limb(x, .98); add(hip, capsule(.15, .13, .93), jeans, 0, 0, 0); add(hip, new T.SphereGeometry(.15, 14, 10), shoe, 0, -.9, .08).scale.set(1, .7, 1.8); add(hip, new T.SphereGeometry(.155, 14, 8), sole, 0, -.95, .08).scale.set(1.05, .3, 1.85); }
+  const torso = add(body, capsule(.41, .36, .98), hood, 0, 1.9, 0); torso.scale.set(1.1, 1, .78);
+  add(body, new T.TorusGeometry(.25, .1, 10, 24).rotateX(PI / 2), hood, 0, 1.84, -.04);   // bunched-up hood
+  add(body, new T.CylinderGeometry(.16, .17, .07, 18), tee, 0, 1.86, .07);                   // mint tee at the collar
+  for (const x of [-.08, .08]) { add(body, new T.CylinderGeometry(.012, .012, .34, 6), STD(0x9aa0aa), x, 1.6, .31); add(body, new T.SphereGeometry(.022, 6, 6), STD(0x9aa0aa), x, 1.43, .31); }
+  add(body, new T.BoxGeometry(.52, .22, .06), hood, 0, 1.3, .3);                              // front pocket
+  const arms = [-1, 1].map(e => { const sh = limb(e * .5, 1.76); add(sh, capsule(.13, .11, .8), hood, 0, 0, 0); add(sh, new T.SphereGeometry(.1, 12, 10), skin, 0, -.84, 0); sh.rotation.z = e * .08; return sh; });
+  add(body, new T.CylinderGeometry(.11, .12, .18, 12), skin, 0, 1.95, 0);
+  const head = new T.Group(); head.position.y = 2.24; body.add(head);
+  add(head, new T.SphereGeometry(.28, 24, 18), skin, 0, 0, 0).scale.set(.95, 1.08, .98);
+  add(head, new T.SphereGeometry(.286, 22, 12, 0, PI * 2, PI * .58, PI * .42), stub, 0, 0, .002).scale.set(.95, 1.08, .98);   // stubble on the jaw
+  const cap = add(head, new T.SphereGeometry(.3, 22, 12, 0, PI * 2, 0, PI * .42), hair, 0, .04, -.03); cap.scale.set(.98, .95, 1.02); cap.rotation.x = -.18;   // short hair, longer on top
+  add(head, new T.SphereGeometry(.2, 18, 10), hair, 0, .22, .07).scale.set(1.25, .45, 1.1);   // a bit of height at the front
+  for (const e of [-1, 1]) add(head, new T.SphereGeometry(.1, 12, 8), hair, e * .215, .1, -.04).scale.set(.55, 1, 1.3);   // short sides
+  for (const e of [-1, 1]) {
+    add(head, new T.SphereGeometry(.07, 10, 8), skin, e * .27, 0, 0).scale.set(.5, 1, .8);   // ears
+    add(head, new T.SphereGeometry(.05, 12, 10), STD(0xffffff), e * .095, .04, .245).scale.set(1, .8, .5);
+    add(head, new T.SphereGeometry(.028, 10, 8), STD(0x5a8ec8), e * .095, .04, .268);
+    add(head, new T.SphereGeometry(.013, 6, 6), dark, e * .095, .04, .282);
+    const brow = add(head, new T.BoxGeometry(.12, .032, .03), hair, e * .1, .115, .255); brow.rotation.z = e * -.12;   // thick brows
+  }
+  add(head, new T.SphereGeometry(.045, 10, 8), skin, 0, -.02, .285).scale.set(.85, 1, 1.1);    // nose
+  const stache = add(head, new T.TorusGeometry(.075, .026, 8, 18, PI), beard, 0, -.105, .262); stache.scale.set(1.25, .75, 1);   // mustache, ends turned down
+  add(head, new T.BoxGeometry(.06, .012, .02), STD(0x9a5a4a), 0, -.14, .262);                // smile
+  add(head, new T.SphereGeometry(.08, 14, 10), beard, 0, -.215, .215).scale.set(1.05, .75, .42);  // goatee
+  for (const e of [-1, 1]) add(head, new T.BoxGeometry(.022, .1, .03), beard, e * .088, -.16, .245).rotation.z = e * .15;   // joins the mustache to the goatee
+  // a soft glow of its own so Dad shows up in the dim factory without adding a scene light (that would slow every frame)
+  const lit = new Map(); g.traverse(o => { if (!o.material) return; if (!lit.has(o.material)) { const m = o.material.clone(); m.emissive = m.color.clone().multiplyScalar(.35); lit.set(o.material, m); } o.material = lit.get(o.material); });
+  return { g, body, arms, head };
+}
+function sidewalkPos(p) {
+  const L = p.L, q = at(L, p.s), off = p.e * (L.w / 2 + WALK / 2) + p.lane;
+  p.x = q.x + q.n[0] * off; p.z = q.z + q.n[1] * off; p.y = L.wy; p.tx = q.t[0]; p.tz = q.t[1];
+}
+for (let n = 0; n < 16; n++) {
+  const L = mp(ROADS), kid = n % 4 === 3, p = Object.assign(makePerson(kid), { L, e: Math.random() < .5 ? -1 : 1, lane: mr(-.5, .5), s: mr(8, L.len - 8), dir: Math.random() < .5 ? -1 : 1,
+    sp: kid ? mr(1.8, 2.6) : mr(1.3, 2.1), state: 'walk', t: mr(2, 8), ph: Math.random() * 6, face: 0, hiT: 0, kid });
+  sidewalkPos(p); people.push(p);
+  if (!kid && dogs.length < 4 && Math.random() < .35) dogs.push(Object.assign(makeDog(), { owner: p, ph: 0, x: p.x, z: p.z, face: 0 }));
+}
+let cheerT = 0, hiT = 0;
+function neighborSays(line) { if (toastT > 0 || cheerT > 0) return; cheerT = 14; toast(`“${line}”`); }
+function peopleCheer(x, z) {
+  let any = false;
+  for (const p of people) if (Math.hypot(p.x - x, p.z - z) < 20) { p.state = 'cheer'; p.t = 1.8; any = true; }
+  if (any && Math.random() < .5) neighborSays(mp(NEIGHBOR_LINES));
+}
+function updatePeople(dt, now) {
+  if (cheerT > 0) cheerT -= dt; if (hiT > 0) hiT -= dt;
+  const a = bros[active], show = !inFactory;
+  for (const p of people) {
+    const dA = Math.hypot(p.x - a.x, p.z - a.z);
+    // nearest robot: run from it
+    let th = null, td = 11;
+    for (const bt of bots) { const d = Math.hypot(bt.x - p.x, bt.z - p.z); if (d < td) { td = d; th = bt; } }
+    if (th && p.state !== 'cheer') {
+      if (p.state !== 'scared') { const ax = at(p.L, p.s + 2), bx = at(p.L, p.s - 2); p.dir = Math.hypot(ax.x - th.x, ax.z - th.z) > Math.hypot(bx.x - th.x, bx.z - th.z) ? 1 : -1; }
+      p.state = 'scared'; p.t = 2.5;
+    }
+    p.t -= dt;
+    let speed = 0;
+    if (p.state === 'scared') { speed = p.kid ? 5 : 4.4; if (p.t <= 0) { p.state = 'walk'; p.t = mr(4, 9); } }
+    else if (p.state === 'cheer') { if (p.t <= 0) { p.state = 'walk'; p.t = mr(4, 9); } }
+    else if (started && dA < 2.6 && !a.ko) {   // stop to say hi
+      p.state = 'hi'; p.face = Math.atan2(a.x - p.x, a.z - p.z);
+      if (p.hiT <= 0 && hiT <= 0 && Math.hypot(a.vx, a.vz) < 2) { p.hiT = 40; hiT = 18; neighborSays(mp([`Hi, ${a.name}!`, `Hey there, ${a.name}!`, `Looking good, ${a.name}!`, 'Be careful out there!'])); }
+    }
+    else if (p.state === 'hi') { p.state = 'walk'; p.t = mr(3, 7); }
+    else if (p.state === 'pause') { if (p.t <= 0) { p.state = 'walk'; p.t = mr(5, 12); if (Math.random() < .3) p.dir *= -1; } }
+    else { speed = p.sp; if (p.t <= 0) { p.state = 'pause'; p.t = mr(1.5, 4); } }
+    if (p.hiT > 0) p.hiT -= dt;
+    if (speed) {
+      p.s += p.dir * speed * dt;
+      if (p.s < 5) { p.s = 5; p.dir = 1; } else if (p.s > p.L.len - 5) { p.s = p.L.len - 5; p.dir = -1; }
+      sidewalkPos(p); p.face = Math.atan2(p.tx * p.dir, p.tz * p.dir);
+    }
+    // the boys bump past instead of walking through
+    for (const b of bros) { const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz); if (d < .85 && d > .01 && b.y < p.y + 1.5) { b.x = p.x + dx / d * .85; b.z = p.z + dz / d * .85; } }
+    p.g.visible = show && dA < 120;
+    if (!p.g.visible) continue;
+    // animation
+    const mv = speed > 0 ? 1 : 0; p.ph += dt * (2 + speed * 2.6);
+    const sw = Math.sin(p.ph) * (p.state === 'scared' ? .85 : .55) * mv;
+    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+    let hop = 0;
+    if (p.state === 'scared') { p.arms[0].rotation.x = -2.7 + Math.sin(p.ph * 2) * .3; p.arms[1].rotation.x = -2.7 - Math.sin(p.ph * 2) * .3; hop = Math.abs(Math.sin(p.ph)) * .12; }
+    else if (p.state === 'cheer') { p.arms[0].rotation.x = p.arms[1].rotation.x = -2.9; hop = Math.abs(Math.sin(now / 130)) * .45; }
+    else if (p.state === 'hi') { p.arms[1].rotation.x = -2.6; p.arms[1].rotation.z = .3 + Math.sin(now / 120) * .35; p.arms[0].rotation.x = 0; }
+    else { p.arms[0].rotation.x = -sw * .8; p.arms[1].rotation.x = sw * .8; p.arms[1].rotation.z = 0; }
+    p.g.position.set(p.x, p.y + hop + Math.abs(Math.sin(p.ph)) * .04 * mv, p.z);
+    let df = p.face - p.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); p.g.rotation.y += df * Math.min(1, dt * 10);
+  }
+  for (const d of dogs) {
+    const o = d.owner, fx = Math.sin(o.g.rotation.y), fz = Math.cos(o.g.rotation.y);
+    const tx = o.x - fx * 1.3 + fz * .7, tz = o.z - fz * 1.3 - fx * .7, dx = tx - d.x, dz = tz - d.z, dist = Math.hypot(dx, dz);
+    const sp = dist > .15 ? Math.min(dist * 4, 7) : 0;
+    if (dist > 8) { d.x = tx; d.z = tz; } else if (sp) { d.x += dx / dist * sp * dt; d.z += dz / dist * sp * dt; d.face = Math.atan2(dx, dz); }
+    else d.face = o.g.rotation.y;
+    d.g.visible = o.g.visible; if (!d.g.visible) continue;
+    d.ph += dt * (3 + sp * 3); const sw = Math.sin(d.ph) * .6 * Math.min(1, sp / 2);
+    d.legs[0].rotation.x = d.legs[3].rotation.x = sw; d.legs[1].rotation.x = d.legs[2].rotation.x = -sw;
+    d.tail.rotation.y = Math.sin(now / (o.state === 'cheer' ? 60 : 140)) * .7;
+    d.g.position.set(d.x, o.y + (o.state === 'cheer' ? Math.abs(Math.sin(now / 110)) * .3 : 0), d.z);
+    let df = d.face - d.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); d.g.rotation.y += df * Math.min(1, dt * 8);
+  }
 }
 
 /* ===== gear and ammo pickups ===== */
@@ -2455,10 +2641,15 @@ function fire(b, ai, c) {
   if (!ai && ammo[b.weapon] === 0) toast(`Last ${w.name === 'Foam blaster' ? 'dart' : w.name === 'Slingshot' ? 'pebble' : 'baseball'}! Find an ammo box`);
 }
 function botFire(bt, tgt) {
-  const S = bt.T.shot, sx = bt.x, sy = bt.y + bt.T.hh * .75, sz = bt.z, d = Math.hypot(tgt.x - sx, tgt.z - sz) || 1;
+  const S = bt.T.shot, sx = bt.x, sy = bt.y + bt.T.hh * .75, sz = bt.z;
+  // on Normal and Hard, bots aim where the boy you're playing is heading, not just where he is
+  let px = tgt.x, pz = tgt.z;
+  const lead = D().lead, d0 = Math.hypot(tgt.x - sx, tgt.z - sz) || 1;
+  if (lead && tgt === bros[active] && tgt.onG) { const tt = S.lob ? clamp(d0 / 13, .9, 2.2) : d0 / S.sp; px += (tgt.vx || 0) * tt * lead; pz += (tgt.vz || 0) * tt * lead; }
+  const d = Math.hypot(px - sx, pz - sz) || 1;
   let vx, vz, vy;
-  if (S.lob) { const t = clamp(d / 13, .9, 2.2); vx = (tgt.x - sx) / t; vz = (tgt.z - sz) / t; vy = (tgt.y - sy) / t + .5 * S.g * t; }
-  else { const t = d / S.sp; vx = (tgt.x - sx) / d * S.sp; vz = (tgt.z - sz) / d * S.sp; vy = (tgt.y + 1.2 - sy) / t + .5 * S.g * t; }
+  if (S.lob) { const t = clamp(d / 13, .9, 2.2); vx = (px - sx) / t; vz = (pz - sz) / t; vy = (tgt.y - sy) / t + .5 * S.g * t; }
+  else { const t = d / S.sp; vx = (px - sx) / d * S.sp; vz = (pz - sz) / d * S.sp; vy = (tgt.y + 1.2 - sy) / t + .5 * S.g * t; }
   const m = new T.Mesh(projGeo, shotMats[S.mat]); m.scale.setScalar(S.size); m.position.set(sx, sy, sz); m.castShadow = true; scene.add(m);
   shots.push({ m, x: sx, y: sy, z: sz, vx, vy, vz, grav: S.g, dmg: S.dmg, r: S.size, friendly: false, splash: S.splash || 0, life: 4, bounce: 0 });
   snd(S.lob ? 'lob' : bt.kind === 'zapper' ? 'zap' : 'goo', sx, sz);
@@ -2498,9 +2689,25 @@ function slam(bt) {
   }
   if (Math.hypot(bros[active].x - bt.x, bros[active].z - bt.z) < 30) shakeT = .4;
 }
+// Challenge setting (start screen): how hard robots hit, how fast they fire, whether they aim ahead,
+// how fast the boys heal, and how tricky the power-tap puzzles get
+const DIFFS = [
+  { dmg: .8, cd: 1.2, lead: 0, regen: 3, wait: 4, pz: -1, note: 'Robots hit softer and heal-up is quick. Puzzles stay simple.' },
+  { dmg: 1.35, cd: .85, lead: .5, regen: 2, wait: 5, pz: 0, note: 'Robots hit hard, fire faster and aim ahead of you. Keep moving!' },
+  { dmg: 1.8, cd: .7, lead: .9, regen: 1.2, wait: 6, pz: 1, note: 'Robots hit really hard and rarely miss. Puzzles get tougher too.' }];
+let chal = 1;
+try { const v = localStorage.getItem('villapark-challenge'); if (v === '0' || v === '1' || v === '2') chal = +v; } catch (e) {}
+const D = () => DIFFS[chal];
+function setChal(v) {
+  chal = v; try { localStorage.setItem('villapark-challenge', String(v)); } catch (e) {}
+  document.querySelectorAll('#challenge button').forEach(b => b.classList.toggle('on', +b.dataset.c === v));
+  $('chalNote').textContent = DIFFS[v].note;
+}
+document.querySelectorAll('#challenge button').forEach(b => b.addEventListener('click', () => { setChal(+b.dataset.c); snd('coin'); }));
+setChal(chal);
 function hurt(b, d) {
   if (b.ko) return;
-  b.hp -= d; b.hurtT = 0;
+  b.hp -= d * D().dmg; b.hurtT = 0;
   if (b === bros[active]) { $('fx').classList.add('hurt'); fxT = .15; snd('hurt'); }
   for (const o of bros) if (!o.act) o.pw = Math.min(100, o.pw + (o === b ? 3 : 5));
   if (b.hp <= 0) {
@@ -2841,7 +3048,9 @@ const UPGRADE_CAPS = [null,
   '<b>Mk II upgrade!</b> Every bot in town gets tougher, and Assembly Line 2 starts building <b>Rustys</b>!',
   '<b>Mk III upgrade!</b> Assembly Line 3 opens. Here come the tall, goo-lobbing <b>Lankys</b>!',
   '<b>Mk IV upgrade!</b> Assembly Line 4 builds the heavy stuff: giant <b>Bruisers</b>!'];
-const TAP_LINES = ['Hey! I was USING that!', 'Stop unplugging my stuff!', 'My power! You little...', 'That one was my favorite!'];
+// a few slips from the "robot" are sneaky hints about who's really talking
+const TAP_LINES = ['Hey! I was USING that!', 'Stop unplugging my stuff!', 'Did you two brush your teeth? I mean... SURRENDER!', 'My power! You little...',
+  'That one was my favorite!', 'Who left the milk out?! Ahem. I mean... BEEP BOOP.', 'Stop that! And be home in time for dinner. I mean... OBEY ME!'];
 // every other line the walkie-talkie plays (kept here so the Voice Studio can list them for recording)
 const MORE_LINES = {
   back: [['holden', 'The Foreman\'s taps are still out there. Follow the red arrow!']],
@@ -2850,15 +3059,25 @@ const MORE_LINES = {
   facEnter: [['foreman', 'Welcome to MY factory, small humans. Nobody gets to my Core.'], ['holden', 'Asher, look at the floor. Red means danger!']],
   puzzle: [['foreman', 'You want this door open? Then copy my lights. Get it wrong and... well. Watch your heads.']],
   solved: [['holden', 'We cracked the code!'], ['foreman', 'Hmph. Lucky guess.']],
-  core: [['foreman', 'You made it to my CORE? Impressive. Now DODGE THIS!']],
-  win: [['holden', 'We did it! The Foreman is good again.'], ['asher', 'A few bots are still running around. Let\'s round them up!']]
+  core: [['foreman', 'You made it to my CORE? Impressive. Now DODGE THIS!'], ['holden', 'Asher... why is there a curtain in a robot factory?'], ['asher', 'And why are there sneakers sticking out under it?']],
+  win: [['holden', 'We did it! And the Foreman was DAD the whole time!'], ['asher', 'A few bots are still running around. Let\'s round them up!']]
 };
 const VENT_LINES = ['OVERHEATING... must... vent...', 'Not again... too HOT...', 'Venting... DON\'T touch my fuses!', 'NO NO NO... final vent...'];
 const FUSE_LINES = ['OW! My fuse!', 'Stop that! I\'m getting... dizzy...', 'One left... I... will... NOT...'];
+// the ending: the Foreman's voice glitches, a curtain falls, and the man behind it is... Dad
 const FINALE_CAPS = ['The last fuse popped out. The Foreman\'s red eye flickered...',
-  '<b>"SYSTEM REBOOT... Oh! Hello. I am so sorry. The lightning scrambled my circuits."</b>',
-  '"I will call every Prank Bot home and fix all the mischief. Thank you, Asher and Holden."<em style="color:#1f8f91">Villa Park is saved!</em>'];
-const FINALE_VO = [['foreman', 'I will call every Prank Bot home and fix all the mischief. Thank you, Asher and Holden.'], ['narrator', 'Villa Park is saved!']];
+  '<b>"I... AM... THE FORE-... bzzzt... uh oh. Voice changer battery... low..."</b>',
+  'Over in the corner, the red curtain started to wobble... and then it slid open.',
+  '<b>"DAD?!"</b>',
+  '<b>"Surprise, boys! The lightning really did scramble the factory computer, so I grabbed the microphone to keep the robots busy. I may have had a LITTLE too much fun with the pranks."</b>',
+  '"Um... pay no attention to the dad behind the curtain? I\'ll send every Prank Bot home and clean up the mischief. I am SO proud of you two."<em style="color:#1f8f91">Villa Park is saved!</em>'];
+const REVEAL_VO = {
+  glitch: [['foreman', 'I... AM... THE FORE... bzzzt... uh oh. Voice changer battery... low...']],
+  dad: [['asher', 'Dad?!'], ['holden', 'DAD?!']],
+  confess: [['dad', 'Surprise, boys! The lightning really did scramble the factory computer, so I grabbed the microphone to keep the robots busy. I may have had a LITTLE too much fun with the pranks.']],
+  end: [['dad', 'Um... pay no attention to the dad behind the curtain? I\'ll send every Prank Bot home and clean up the mischief. I am SO proud of you two.'], ['narrator', 'Villa Park is saved!'], ['holden', 'Can we do it again tomorrow?']]
+};
+const FINALE_VO = REVEAL_VO.end;
 const UPGRADE_CAP0 = 'Back at Tinker Works, the Foreman studied every bot the boys knocked out... and learned.';
 const UP_KIND = [null, 'rusty', 'lanky', 'bruiser'];
 let level = 0, lvBots = 0, tapsDone = [], storySeen = false, levelOn = false, greeted = false, tapLine = 0;
@@ -2886,7 +3105,7 @@ function nextRadio() {
   if (!radioQ.length) { el.classList.remove('on'); radioT = 0; try { A && A.say([], true); } catch (e) {} return; }
   const [who, text] = radioQ.shift();
   el.className = 'on ' + who;
-  $('rwho').textContent = { foreman: 'The Foreman', asher: 'Asher', holden: 'Holden', note: 'Walkie-talkie' }[who];
+  $('rwho').textContent = { foreman: 'The Foreman', asher: 'Asher', holden: 'Holden', note: 'Walkie-talkie', dad: 'Dad' }[who];
   $('rtxt').textContent = text; radioT = 2 + text.length * .042; radioHold = 0;
   try { A && A.radio(who, text); } catch (e) {}
 }
@@ -2928,6 +3147,111 @@ function makeTap(x, z, n) {
   const t = { g, plug, light, beam, ring, x, z, n, prog: 0, done: false, pv: null }; setRing(t);
   taps.push(t); return t;
 }
+/* ===== brain puzzles: every power tap has a robot lock to crack before it unplugs =====
+   Four kinds take turns: math codes, what-comes-next patterns, copy-the-lights memory, and smallest-to-biggest.
+   They get harder each level, harder on the Hard challenge, and a step harder when Asher (the older brother) is playing.
+   The world pauses while the lock is open. */
+const PUZZLE_LINES = ['My locks are too smart for small humans!', 'Ha! You will never crack THAT code!', 'Hmm. That lock was supposed to be harder.'];
+const PZ_TYPES = ['math', 'pattern', 'memory', 'order'];
+const PZ_TITLE = { math: 'Crack the code', pattern: 'What comes next?', memory: 'Copy the lights', order: 'Smallest to biggest' };
+let pzOpen = null, pzSolved = 0, pzTimers = [];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const pzLevel = () => clamp(Math.min(level, 3) + D().pz + (active === 0 ? 1 : 0), 0, 5);
+function pzMsg(text, bad) { const m = $('pzmsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
+function pzClear() { pzTimers.forEach(clearTimeout); pzTimers = []; $('pzbody').innerHTML = ''; $('pzbody').className = ''; }
+function pzWrong(text) {
+  snd('buzz'); const c = document.querySelector('.pz-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+  pzMsg(text || 'Not quite! The lock scrambled. Try this one.', true);
+  pzTimers.push(setTimeout(() => { if (pzOpen) pzBuild(pzOpen.type); }, 1100));
+}
+function pzRight() {
+  const t = pzOpen.tap; snd('chime'); pzMsg('Lock cracked!');
+  pzTimers.push(setTimeout(() => { closePuzzle(); pzSolved++; unplug(t); if (pzSolved === 1) toast('Lock cracked! Great thinking!'); }, 650));
+}
+// multiple-choice answers: the right one plus close-but-wrong ones
+function pzChoices(answer, wrong) {
+  const opts = [answer]; for (const w of shuffle(wrong.slice())) if (opts.length < 4 && !opts.includes(w)) opts.push(w);
+  shuffle(opts).forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+    b.addEventListener('click', () => { if ($('pzbody').classList.contains('wait')) return; $('pzbody').classList.add('wait');
+      if (o === answer) { b.classList.add('ok'); pzRight(); } else { b.classList.add('no'); pzWrong(); } });
+    $('pzbody').appendChild(b); });
+}
+function nearNums(a, step) { return [a + 1, a - 1, a + 2, a - 2, a + step, a - step, a + 10, a - 10].filter(v => v >= 0 && v !== a); }
+function buildMath(d) {
+  let q, a, step = 1;
+  if (d <= 0) { const x = ri(1, 9), y = ri(1, 9); q = `${x} + ${y}`; a = x + y; }
+  else if (d === 1) { if (Math.random() < .5) { const x = ri(5, 12), y = ri(3, 9); q = `${x} + ${y}`; a = x + y; } else { const x = ri(8, 20), y = ri(2, x - 2); q = `${x} − ${y}`; a = x - y; } }
+  else if (d === 2) { if (Math.random() < .5) { const x = ri(12, 45), y = ri(6, 35); q = `${x} + ${y}`; a = x + y; } else { const x = [2, 5, 10][ri(0, 2)], y = ri(2, 10); q = `${x} × ${y}`; a = x * y; step = x; } }
+  else if (d === 3) { const x = ri(3, 9), y = ri(3, 9); q = `${x} × ${y}`; a = x * y; step = x; }
+  else if (d === 4) { const x = ri(3, 9), y = ri(3, 9), c = ri(2, 15); q = `${x} × ${y} + ${c}`; a = x * y + c; step = x; }
+  else { if (Math.random() < .5) { const y = ri(3, 9), a0 = ri(3, 12); q = `${y * a0} ÷ ${y}`; a = a0; step = 2; } else { const x = ri(4, 9), y = ri(4, 9), c = ri(3, 20); q = `${x} × ${y} − ${c}`; a = x * y - c; step = x; } }
+  $('pzq').innerHTML = `Pick the number that opens the lock:<span class="big">${q} = ?</span>`;
+  pzChoices(a, nearNums(a, step));
+}
+const SHAPES = ['🔴', '🔵', '🟡', '🟢', '⭐', '🔺', '💜', '🟧'];
+function buildPattern(d) {
+  if (d <= 2) {
+    const s = shuffle(SHAPES.slice()), unit = d <= 0 ? [s[0], s[1]] : d === 1 ? [s[0], s[1], s[2]] : (Math.random() < .5 ? [s[0], s[0], s[1]] : [s[0], s[1], s[2], s[3]]);
+    const len = unit.length * 2 + (d <= 0 ? 1 : 0), seq = []; for (let i = 0; i < len; i++) seq.push(unit[i % unit.length]);
+    $('pzq').innerHTML = `Find the pattern, then pick the missing piece:<span class="big">${seq.join(' ')} ❓</span>`;
+    pzChoices(unit[len % unit.length], [...unit, s[4], s[5]]);
+    return;
+  }
+  let seq, a, step;
+  if (d === 3) { const s0 = ri(1, 10); step = ri(2, 5); seq = [0, 1, 2, 3].map(i => s0 + i * step); a = s0 + 4 * step; }
+  else if (d === 4) { if (Math.random() < .5) { const s0 = ri(1, 4); seq = [0, 1, 2, 3].map(i => s0 * 2 ** i); a = s0 * 16; step = a / 2; } else { const s0 = ri(40, 70); step = ri(3, 7); seq = [0, 1, 2, 3].map(i => s0 - i * step); a = s0 - 4 * step; } }
+  else { const s0 = ri(1, 5); seq = [s0]; for (let i = 1; i < 5; i++) seq.push(seq[i - 1] + i); a = seq[4] + 5; seq = seq.slice(0, 5); step = 5; }
+  $('pzq').innerHTML = `Find the rule. What number comes next?<span class="big">${seq.join(', ')}, ?</span>`;
+  pzChoices(a, nearNums(a, step));
+}
+const PAD_C = ['#ff4d5e', '#2ec4c6', '#ffc94a', '#7cdf5a'];
+function buildMemory(d) {
+  const n = 3 + d, seq = Array.from({ length: n }, () => ri(0, 3)), body = $('pzbody'), pads = [];
+  $('pzq').innerHTML = `Watch the lights, then tap them in the same order. <b>${n}</b> flashes.`;
+  PAD_C.forEach((c, i) => { const p = document.createElement('button'); p.type = 'button'; p.className = 'pad'; p.style.background = c; p.setAttribute('aria-label', ['red', 'teal', 'yellow', 'green'][i] + ' light'); body.appendChild(p); pads.push(p); });
+  const flash = (i, ms) => { pads[i].classList.add('lit'); snd('pad', null, null, i); pzTimers.push(setTimeout(() => pads[i].classList.remove('lit'), ms)); };
+  const gap = d >= 4 ? 480 : 620; body.classList.add('wait'); pzMsg('Watch closely...');
+  seq.forEach((v, k) => pzTimers.push(setTimeout(() => flash(v, gap * .6), 700 + k * gap)));
+  pzTimers.push(setTimeout(() => { body.classList.remove('wait'); pzMsg('Your turn!'); }, 700 + n * gap));
+  let at = 0;
+  pads.forEach((p, i) => p.addEventListener('click', () => {
+    if (body.classList.contains('wait')) return;
+    flash(i, 220);
+    if (i !== seq[at]) { body.classList.add('wait'); pzWrong('Oops, wrong light! Watch a new pattern.'); return; }
+    if (++at === n) { body.classList.add('wait'); pzRight(); } else pzMsg(`${at} of ${n}...`);
+  }));
+}
+function buildOrder(d) {
+  const n = d < 2 ? 4 : d < 4 ? 5 : 6, max = [10, 20, 50, 100, 500, 1000][d], set = new Set();
+  while (set.size < n) set.add(ri(d >= 3 ? 10 : 1, max));
+  const nums = [...set], sorted = nums.slice().sort((x, y) => x - y), body = $('pzbody');
+  $('pzq').innerHTML = 'Tap the numbers from the <b>smallest</b> to the <b>biggest</b>.';
+  let at = 0;
+  shuffle(nums).forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+    b.addEventListener('click', () => {
+      if (body.classList.contains('wait') || b.classList.contains('ok')) return;
+      if (v !== sorted[at]) { b.classList.add('no'); body.classList.add('wait'); pzWrong('Not that one! Try a new set.'); return; }
+      b.classList.add('ok'); snd('pad', null, null, at % 4);
+      if (++at === n) { body.classList.add('wait'); pzRight(); }
+    });
+    body.appendChild(b); });
+}
+function pzBuild(type) {
+  pzClear(); pzMsg('');
+  $('pztitle').textContent = PZ_TITLE[type];
+  const d = pzLevel();
+  ({ math: buildMath, pattern: buildPattern, memory: buildMemory, order: buildOrder })[type](d);
+}
+function openPuzzle(t) {
+  const type = PZ_TYPES[(t.n + level) % PZ_TYPES.length];
+  pzOpen = { tap: t, type }; keys.clear(); jumpReq = false; firing = false;
+  $('pz').classList.add('on'); pzBuild(type);
+  if (rand() < .6) say([['foreman', PUZZLE_LINES[rand() < .5 ? 0 : 1]]]);
+}
+function closePuzzle() { pzClear(); pzOpen = null; $('pz').classList.remove('on'); }
+$('pzleave').addEventListener('click', () => { if (pzOpen) { pzOpen.tap.prog = 0; setRing(pzOpen.tap); } closePuzzle(); toast('The tap is still plugged in. Come back to crack it!'); });
+
 function updateTaps(dt, now) {
   if (FACTORY) FACTORY.eyeGlow.scale.setScalar(6 + Math.sin(now / 260) * .8);
   for (const t of taps) {
@@ -2942,7 +3266,7 @@ function updateTaps(dt, now) {
     t.prog = near ? Math.min(1, t.prog + dt / 2.2) : Math.max(0, t.prog - dt / 3);
     if (near && p0 === 0) toast('Unplugging... stay close!');
     if (t.prog !== p0) setRing(t);
-    if (t.prog >= 1) unplug(t);
+    if (t.prog >= 1) { t.prog = 0; setRing(t); openPuzzle(t); return; }
   }
 }
 function unplug(t) {
@@ -3285,6 +3609,33 @@ function buildFactory() {
     addBox(x - 1.1, x + 1.1, FZ + z - 1.1, FZ + z + 1.1, FL + 2.4);
     FAC.fuses.push({ g, plug, shield, ring, beam, x, z, prog: 0, done: false });
   });
+  // the secret booth: a red curtain in the corner of the Core room. Behind it, Dad at a desk with a microphone and a voice changer.
+  // (Only a pair of sneakers peeks out under the curtain until the big reveal.)
+  {
+    const bg = new T.Group(); bg.position.set(280, FL, FZ + 16.5); bg.rotation.y = PI; FAC.g.add(bg);   // local +z faces the room
+    const wallM = STD(0x3a3d4f, { roughness: .8 });
+    for (const sx of [-4, 4]) add(bg, new T.BoxGeometry(.4, 6.4, 7.2), wallM, sx, 3.2, 0);
+    add(bg, new T.BoxGeometry(8.4, .4, 7.2), wallM, 0, 6.4, 0);
+    const sign = new T.Mesh(new T.PlaneGeometry(4.4, 1.1), new T.MeshBasicMaterial({ map: signTex('FOREMAN HQ', '#2e1d45', '#ffc94a') })); sign.position.set(0, 4.6, -3.3); bg.add(sign);
+    // desk, screens, microphone, voice changer and a mug
+    add(bg, new T.BoxGeometry(3.2, 1, 1.1).translate(0, .5, 0), STD(0x4a4e5e, { metalness: .4, roughness: .5 }), 0, 0, .9);
+    const scrTex = tex(128, 96, (g2, W, H) => { g2.fillStyle = '#0d1a2a'; g2.fillRect(0, 0, W, H); g2.fillStyle = '#5fe08a'; g2.font = '700 14px monospace'; g2.fillText('BOT CAM', 8, 18); g2.fillStyle = '#ff3040'; for (let i = 0; i < 9; i++) g2.fillRect(14 + (i % 3) * 38, 30 + Math.floor(i / 3) * 21, 24, 13); });
+    for (const [x, ry] of [[-1.15, .4], [1.15, -.4]]) { const s = new T.Group(); s.position.set(x, 1.55, 1.25); s.rotation.y = ry + PI; bg.add(s); add(s, new T.BoxGeometry(.9, .62, .06), STD(0x22242c), 0, 0, 0); const sc = new T.Mesh(new T.PlaneGeometry(.8, .52), new T.MeshBasicMaterial({ map: scrTex })); sc.position.z = .035; s.add(sc); }
+    add(bg, new T.CylinderGeometry(.03, .03, .45, 8), STD(0x222428), .55, 1.22, .55); add(bg, new T.SphereGeometry(.09, 12, 10), STD(0x555a66, { metalness: .5 }), .55, 1.47, .5);
+    const vc = add(bg, new T.BoxGeometry(.55, .22, .35), STD(0xffc94a), -.6, 1.11, .6);
+    for (let k = 0; k < 3; k++) add(vc, new T.CylinderGeometry(.04, .04, .05, 10), STD(0x2e1d45), -.16 + k * .16, .13, -.06);
+    const mug = add(bg, new T.CylinderGeometry(.08, .07, .17, 14), STD(0xffffff), 1.25, 1.09, .55); add(mug, new T.TorusGeometry(.05, .015, 6, 12), STD(0xffffff), .09, 0, 0);
+    // the curtain: two red velvet panels on a rod, hemmed just high enough to show a pair of sneakers
+    const curtGeo = new T.PlaneGeometry(4.1, 5.9, 28, 1); { const p = curtGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 4.6) * .12); curtGeo.computeVertexNormals(); }
+    const curtM = new T.MeshLambertMaterial({ color: 0xb3202e, side: T.DoubleSide });
+    const curtL = new T.Mesh(curtGeo, curtM), curtR = new T.Mesh(curtGeo, curtM); curtL.position.set(-2, 3.35, 3.5); curtR.position.set(2, 3.35, 3.5); bg.add(curtL, curtR);
+    add(bg, new T.CylinderGeometry(.06, .06, 8.2, 8).rotateZ(PI / 2), STD(0xffc94a, { metalness: .6 }), 0, 6.3, 3.5);
+    const shoes = new T.Group(); bg.add(shoes);
+    for (const x of [-.22, .22]) { add(shoes, new T.SphereGeometry(.16, 14, 10), STD(0x2a2a30), x, .07, 3.2).scale.set(1, .7, 1.9); add(shoes, new T.SphereGeometry(.165, 14, 8), STD(0xf4f4f0), x, .02, 3.2).scale.set(1.05, .3, 1.95); }
+    addBox(276, 284, FZ + 12.7, FZ + 20, FL + 7);
+    const dad = makeDad(); dad.g.position.set(0, 0, .1); dad.g.visible = false; bg.add(dad.g);
+    FAC.booth = { g: bg, curtL, curtR, shoes, dad };
+  }
   // limited food: 2 pizzas, 2 ice creams for the whole level
   FAC.foods.push({ type: 'pizza', x: 18, z: -7 }, { type: 'ice', x: 61.5, z: 0 });
   FAC.foods.forEach((f, i) => { f.m = f.type === 'pizza' ? makePizza() : makeCone(); f.m.position.set(f.x, FL + 1.2, FZ + f.z); FAC.g.add(f.m); f.i = i; });
@@ -3483,15 +3834,38 @@ function finale() {
   FAC.drops.forEach(d => FAC.g.remove(d.m, d.w)); FAC.drops.length = 0;
   bros.forEach((b, i) => { b.x = 268 + i * 1.8; b.z = FZ + (i ? 1.2 : -.6); b.y = FL; b.vx = b.vz = b.vy = 0; b.face = b.yawV = PI / 2; });
   FAC.eye.lookAt(268, FL + 1.5, FZ);
+  const B = FAC.booth, dad = B.dad, bp = V(280, FL, FZ + 16.5);
+  const dadHead = () => V(bp.x, FL + 2.5, bp.z - .2);
+  const dadWave = (now, big) => { dad.arms[1].rotation.x = -2.7; dad.arms[1].rotation.z = .25 + Math.sin(now / (big ? 110 : 160)) * .4; dad.head.rotation.z = Math.sin(now / 700) * .06; };
+  const curtainOpen = () => { B.curtL.rotation.z = B.curtR.rotation.z = 0; B.curtL.position.x = -5.4; B.curtR.position.x = 5.4; B.curtL.scale.x = B.curtR.scale.x = .4; B.shoes.visible = false; dad.g.visible = true; };
+  const boysFaceBooth = () => bros.forEach((b, i) => { b.x = 278.2 + i * 3.4; b.z = FZ + 8.6; b.y = FL; b.face = 0; });
   playCine([
     { d: 6, cap: FINALE_CAPS[0],
-      tick: (k, c, now) => { FAC.eye.lookAt(268, FL + 1.5, FZ); FAC.lid.visible = false; FAC.eyeM.color.setHex(k < .7 ? (Math.sin(now / 40) > 0 ? 0xff3040 : 0x202030) : 0x7fd6ff); if (k > .7 && once(c, 'blue')) { $('flash').style.opacity = .7; snd('chime'); } },
+      tick: (k, c, now) => { FAC.eye.lookAt(268, FL + 1.5, FZ); FAC.lid.visible = false; FAC.eyeM.color.setHex(k < .75 ? (Math.sin(now / 40) > 0 ? 0xff3040 : 0x202030) : 0x202030); if (k > .75 && once(c, 'off')) { $('flash').style.opacity = .5; snd('powerDown'); } },
       cam: k => [V(eyeP.x - 18 + k * 4, eyeP.y - 4, eyeP.z + 9 - k * 3), eyeP] },
-    { d: 7, cap: FINALE_CAPS[1], vo: [['foreman', FINALE_CAPS[1]]],
-      tick: () => { FAC.eyeM.color.setHex(0x7fd6ff); FAC.eye.lookAt(268, FL + 1.5, FZ); },
+    { d: 6, cap: FINALE_CAPS[1], vo: REVEAL_VO.glitch,
+      tick: (k, c, now) => { FAC.eyeM.color.setHex(Math.sin(now / 90) > .6 ? 0xff3040 : 0x202030); if (once(c, 'bz')) snd('bzzt'); },
       cam: k => [V(eyeP.x - 11 - k * 2, eyeP.y - 2.5, eyeP.z - 5 + k * 3), eyeP] },
-    { d: 7, cap: FINALE_CAPS[2], vo: FINALE_VO,
-      cam: k => { const a = bros[active]; return [V(a.x + 7 - k, a.y + 2.4, a.z + 1.5 + k * 2), V(a.x + .9, a.y + 1.5, a.z)]; } }
+    { d: 6, cap: FINALE_CAPS[2],
+      start: () => { boysFaceBooth(); B.shoes.visible = false; dad.g.visible = true; },
+      tick: (k, c, now) => {
+        const wob = k < .5 ? Math.sin(now / 45) * .05 * (1 - k) : 0, open = clamp((k - .5) / .4, 0, 1);
+        B.curtL.rotation.z = wob; B.curtR.rotation.z = -wob;
+        B.curtL.position.x = -2 - open * 3.4; B.curtR.position.x = 2 + open * 3.4; B.curtL.scale.x = B.curtR.scale.x = 1 - open * .6;
+        if (open > 0 && once(c, 'open')) snd('door');
+        dad.arms[0].rotation.x = dad.arms[1].rotation.x = open > .6 ? -.4 : -1.1;   // caught leaning over the microphone
+        dad.body.rotation.x = open > .6 ? 0 : .18;
+      },
+      cam: k => [V(bp.x - 6 + k * 2, FL + 3.2, bp.z - 11), V(bp.x, FL + 2.4, bp.z - 1)] },
+    { d: 5, cap: FINALE_CAPS[3], vo: REVEAL_VO.dad, start: () => { boysFaceBooth(); curtainOpen(); },
+      tick: (k, c, now) => { dad.body.rotation.x = 0; dad.arms[0].rotation.x = 0; dadWave(now, false); if (once(c, 'gasp')) { snd('crash'); shakeT = .3; } },
+      cam: k => [V(bp.x + .4 - k * .8, FL + 4.4, FZ + 7.4 - k * .6), V(bp.x, FL + 2.3, bp.z - 1)] },   // behind the boys (clear of the Core, radius 5.2)
+    { d: 9, cap: FINALE_CAPS[4], vo: REVEAL_VO.confess,
+      tick: (k, c, now) => { dad.arms[1].rotation.x = -.3 + Math.sin(now / 300) * .25; dad.arms[1].rotation.z = 0; dad.arms[0].rotation.x = -.8; dad.head.rotation.y = Math.sin(now / 900) * .15; },
+      cam: k => { const h = dadHead(); return [V(h.x - 1.2 + k * 1.6, h.y - .2, h.z - 3.6 + k * .5), h]; } },
+    { d: 9, cap: FINALE_CAPS[5], vo: REVEAL_VO.end,
+      tick: (k, c, now) => { dadWave(now, true); dad.arms[0].rotation.x = -2.7; dad.arms[0].rotation.z = -.25 - Math.sin(now / 110) * .4; if (once(c, 'yay')) snd('fanfare'); },
+      cam: k => [V(bp.x - 4.5 + k * 3, FL + 3.4, FZ + 6.4), V(bp.x, FL + 1.6, bp.z - 4)] }
   ], () => {
     exitFactory(); level = FAC_LEVEL + 1; levelOn = false;
     tokenCount += 100; FACTORY && setEye('calm');
@@ -3541,8 +3915,7 @@ function registerLines() {
   LEVEL_LINES.forEach(ls => ls.forEach(reg)); UPGRADE_LINES.forEach(ls => ls.forEach(reg));
   TAP_LINES.forEach(t => A.addLine('foreman', t));
   Object.keys(MORE_LINES).forEach(k => MORE_LINES[k].forEach(reg));
-  VENT_LINES.concat(FUSE_LINES).forEach(t => A.addLine('foreman', t));
-  A.addLine('foreman', FINALE_CAPS[1]); FINALE_VO.forEach(reg);
+  VENT_LINES.concat(FUSE_LINES, PUZZLE_LINES).forEach(t => A.addLine('foreman', t));  Object.values(REVEAL_VO).forEach(ls => ls.forEach(reg)); A.addLine('narrator', FINALE_CAPS[2]);
 }
 
 // bikes and boards go full speed only on smooth ground: streets, sidewalks, driveways, the trail,
@@ -3572,7 +3945,7 @@ let last = performance.now(), mapT = 0, hudT = 0, saveT = 0, spawnT = 0;
 const tmpV = new T.Vector3();
 // One bad frame must never freeze the game: report it once and keep going.
 function frame(now) {
-  try { frameBody(now); } catch (err) { window.__report && window.__report(err); }
+  try { if (pzOpen) { last = now; renderer.render(scene, camera); } else frameBody(now); } catch (err) { window.__report && window.__report(err); }   // the world waits while a puzzle lock is open
   requestAnimationFrame(frame);
 }
 function frameBody(now) {
@@ -3662,7 +4035,7 @@ function frameBody(now) {
     if (b.act > 0) { b.act -= dt; if (b.act <= 0) { b.act = 0; b.cool = 6; toast(`${b.power} wore off`); snd('powerDown'); } }
     else if (b.cool > 0) b.cool -= dt;
     if (b.ko) { b.ko -= dt; if (b.ko <= 0 && allDownT <= 0) { b.ko = 0; b.hp = 50; b.ride.visible = riding; toast(`${b.name} is back!`); } }
-    else if (b.hurtT > 4 && b.hp < 100) b.hp = Math.min(100, b.hp + dt * 3);
+    else if (b.hurtT > D().wait && b.hp < 100) b.hp = Math.min(100, b.hp + dt * D().regen);
     const moving = b === a ? (mag > .05 ? Math.min(1, sp / 8.5) : 0) : clamp(Math.hypot(b.x - px, b.z - pz) / dt / 8.5, 0, 1);
     animateBro(b, moving, dt, now);
   }
@@ -3709,7 +4082,7 @@ function frameBody(now) {
         bt.x += (dx * sgn + dz * strafe * .5) * Tp.speed * bdt; bt.z += (dz * sgn - dx * strafe * .5) * Tp.speed * bdt; moveSp = Tp.speed;
       } else if (td > 11) { bt.x += dx * Tp.speed * bdt; bt.z += dz * Tp.speed * bdt; moveSp = Tp.speed; }
       else { const ss = Tp.speed * .45; bt.x += dz * ss * bdt * strafe; bt.z -= dx * ss * bdt * strafe; moveSp = ss * Math.abs(strafe); }
-      if (Tp.shot) { bt.fireT -= bdt; if (bt.fireT <= 0 && td < Tp.range) { botFire(bt, tgt); bt.fireT = rr(Tp.cd[0], Tp.cd[1]); } }
+      if (Tp.shot) { bt.fireT -= bdt; if (bt.fireT <= 0 && td < Tp.range) { botFire(bt, tgt); bt.fireT = rr(Tp.cd[0], Tp.cd[1]) * D().cd; } }
     } else { bt.ang += rr(-1, 1) * bdt * 2; bt.x += Math.sin(bt.ang) * Tp.speed * .5 * bdt; bt.z += Math.cos(bt.ang) * Tp.speed * .5 * bdt; moveSp = Tp.speed * .5; }
     pushOut(bt, Tp.rad);
     { const gy = surfaceAt(bt.x, bt.z, bt.y); if (gy != null) bt.y += (gy - bt.y) * Math.min(1, bdt * 12); }
@@ -3807,6 +4180,7 @@ function frameBody(now) {
   }
 
   if (fxT > 0 && (fxT -= dt) <= 0) $('fx').classList.remove('hurt');
+  updatePeople(bdt, now);
   if ((mapT -= dt) <= 0) { drawMap(); mapT = .1; }
   updatePointer(bros[active]);
   if ((hudT -= dt) <= 0) { updateHud(); hudT = .1; }
