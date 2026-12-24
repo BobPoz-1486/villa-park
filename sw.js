@@ -1,6 +1,6 @@
 // Offline support: keeps the game playable without Wi-Fi once it has been opened.
 // When you change the game, bump VERSION so iPads pick up the new files.
-const VERSION = 'villapark-v17';
+const VERSION = 'villapark-v18';
 const FILES = ['./', './index.html', './three.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './voices.json'];
 
 // Cache each file on its own, so one missing file can't stop offline mode from turning on.
@@ -8,8 +8,9 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
+// Remove only this game's own old files. Other games on the same site keep theirs.
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('villapark-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Network first for the game page (so updates show up), cache as the fallback when offline.
